@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Disco Jam Room</title>
+  <meta name="description" content="Start a jam room, share the link, and listen to YouTube together in sync. No sign-up.">
+  <meta name="theme-color" content="#14002e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪩</text></svg>">
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/poppins-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="beams"></div>
+    <div class="sparkles"></div>
+    <div class="floor"></div>
+  </div>
+
+  <!-- ============ LANDING ============ -->
+  <section id="landing" class="landing">
+    <div class="ball-wrap" aria-hidden="true">
+      <div class="ball-string"></div>
+      <div class="disco-ball"></div>
+    </div>
+    <h1 class="logo"><span class="logo-a">JAM</span><span class="logo-b">ROOM</span></h1>
+    <p class="tagline">Spin YouTube tracks with your friends. Same beat, same second. No sign-up.</p>
+
+    <div class="card">
+      <label class="field">
+        <span>Your DJ name</span>
+        <input id="name-input" maxlength="24" autocomplete="nickname" placeholder="e.g. Funky Priya">
+      </label>
+
+      <div id="create-block">
+        <button id="create-btn" class="btn btn-primary btn-xl" type="button">🪩 Start a Jam Room</button>
+        <div class="or"><span>or join with a code</span></div>
+        <form id="join-form" class="row">
+          <input id="code-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="btn btn-ghost" type="submit">Join</button>
+        </form>
+      </div>
+
+      <div id="invite-block" hidden>
+        <p class="invite-text">You're on the guest list for room <b id="invite-code"></b></p>
+        <button id="join-btn" class="btn btn-primary btn-xl" type="button">💃 Join the party</button>
+        <a href="/" class="small-link">Start your own room instead</a>
+      </div>
+
+      <p id="landing-error" class="form-error" role="alert" hidden></p>
+    </div>
+
+    <ul class="features">
+      <li><b>1</b> Start a room</li>
+      <li><b>2</b> Share the link</li>
+      <li><b>3</b> Drop YouTube links and dance</li>
+    </ul>
+  </section>
+
+  <!-- ============ ROOM ============ -->
+  <section id="room" class="room" hidden>
+    <header class="topbar">
+      <a class="mini-logo" href="/" title="Start a new room"><span class="logo-a">JAM</span><span class="logo-b">ROOM</span></a>
+      <div class="room-chip">
+        <span class="chip-label">ROOM</span>
+        <b id="room-code">------</b>
+        <button id="copy-btn" class="btn btn-small" type="button">🔗 Invite friends</button>
+      </div>
+      <div class="stats">
+        <span class="stat" title="Round-trip time to the jam server"><i id="conn-dot" class="dot"></i>Ping <b id="ping">–</b></span>
+        <span class="stat" title="How far your playback is from the shared room clock"><span>Sync</span> <b id="drift">–</b></span>
+      </div>
+    </header>
+
+    <main class="room-grid">
+      <section class="booth">
+        <div class="stage" id="stage">
+          <div class="deck deck-left" aria-hidden="true">
+            <div class="platter"><div class="vinyl"><div class="vinyl-label"><span>JAM</span></div></div></div>
+            <div class="tonearm"></div>
+            <div class="deck-knobs"><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="screen">
+            <div class="screen-inner">
+              <div id="yt-player"></div>
+              <div id="screen-shield" class="screen-shield"></div>
+              <div id="empty-screen" class="empty-screen">
+                <div class="empty-ball"></div>
+                <p class="empty-title">The floor is empty</p>
+                <p class="empty-sub">Paste a YouTube link in the queue to drop the first track</p>
+              </div>
+              <button id="tap-audio" class="tap-audio" type="button" hidden>🔊 Tap here to hear the music</button>
+            </div>
+          </div>
+
+          <div class="deck deck-right" aria-hidden="true">
+            <div class="platter"><div class="vinyl"><div class="vinyl-label alt"><span>ROOM</span></div></div></div>
+            <div class="tonearm"></div>
+            <div class="deck-knobs"><i></i><i></i><i></i></div>
+          </div>
+
+          <div id="reactions-layer" class="reactions-layer" aria-hidden="true"></div>
+        </div>
+
+        <div class="console">
+          <div class="now">
+            <div class="now-art"><img id="now-thumb" alt="" hidden></div>
+            <div class="now-meta">
+              <div class="kicker">NOW SPINNING</div>
+              <div id="now-title" class="now-title">Nothing on the decks yet</div>
+              <div id="now-sub" class="now-sub"></div>
+            </div>
+            <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="progress">
+            <span id="t-cur" class="time">0:00</span>
+            <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled>
+            <span id="t-dur" class="time">0:00</span>
+          </div>
+
+          <div class="controls">
+            <div class="dj-controls">
+              <button id="play-btn" class="round-btn big" type="button" aria-label="Play">
+                <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+                <svg class="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <button id="next-btn" class="round-btn" type="button" aria-label="Next track">
+                <svg viewBox="0 0 24 24"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75L15 12.75a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.5" y="5.5" width="3" height="13" rx="1"/></svg>
+              </button>
+            </div>
+            <div class="guest-note">🎧 <b id="guest-dj">—</b> is on the decks</div>
+            <div class="volume">
+              <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute">🔊</button>
+              <input id="vol" type="range" min="0" max="100" value="80" aria-label="Your volume">
+            </div>
+          </div>
+
+          <div class="react-bar" id="react-bar">
+            <button type="button" data-emoji="🔥">🔥</button>
+            <button type="button" data-emoji="💃">💃</button>
+            <button type="button" data-emoji="🕺">🕺</button>
+            <button type="button" data-emoji="🙌">🙌</button>
+            <button type="button" data-emoji="❤️">❤️</button>
+            <button type="button" data-emoji="🪩">🪩</button>
+            <button type="button" data-emoji="🎉">🎉</button>
+            <button type="button" data-emoji="😂">😂</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="queue" role="tab">Queue <span id="q-count" class="count">0</span></button>
+          <button type="button" class="tab" data-tab="crowd" role="tab">Crowd <span id="m-count" class="count">0</span></button>
+          <button type="button" class="tab" data-tab="chat" role="tab">Chat <span id="chat-badge" class="badge" hidden>0</span></button>
+        </nav>
+
+        <div id="tab-queue" class="tab-panel">
+          <form id="add-form" class="add-form">
+            <input id="add-input" placeholder="Paste a YouTube link…" autocomplete="off" spellcheck="false">
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+          <p class="hint">Anyone can add tracks. The DJ controls playback.</p>
+          <ol id="queue-list" class="queue-list"></ol>
+          <p id="queue-empty" class="empty-list">Queue is empty. Add a banger 🎶</p>
+        </div>
+
+        <div id="tab-crowd" class="tab-panel" hidden>
+          <ul id="crowd-list" class="crowd-list"></ul>
+          <p class="hint">The DJ can pass the aux to anyone in the crowd.</p>
+        </div>
+
+        <div id="tab-chat" class="tab-panel chat-panel" hidden>
+          <div id="chat-list" class="chat-list"></div>
+          <form id="chat-form" class="add-form">
+            <input id="chat-input" maxlength="300" placeholder="Say something…" autocomplete="off">
+            <button class="btn btn-ghost" type="submit">Send</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

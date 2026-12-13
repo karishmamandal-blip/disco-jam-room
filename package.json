@@ -1,0 +1,17 @@
+{
+  "name": "disco-jam-room",
+  "version": "1.0.0",
+  "description": "Create a jam room, share the link, and listen to YouTube together in tight sync. No sign-up.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/sync-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
